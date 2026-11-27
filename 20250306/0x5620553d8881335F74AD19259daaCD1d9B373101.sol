@@ -1,0 +1,44 @@
+{{
+  "language": "Solidity",
+  "sources": {
+    "src/OpenAccessRoleProvider.sol": {
+      "content": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.25;\n\ninterface IChainalysis {\n  function isSanctioned(address) external view returns (bool);\n}\n\ncontract OpenAccessRoleProvider {\n  IChainalysis public immutable chainalysisOracle;\n\n  constructor(address _chainalysisOracle) {\n    chainalysisOracle = IChainalysis(_chainalysisOracle);\n  }\n\n  function isPullProvider() public pure returns (bool) {\n    return true;\n  }\n\n  // return 0 if sanctioned\n  function getCredential(address account) public view returns (uint32) {\n    if (chainalysisOracle.isSanctioned(account)) {\n      return 0;\n    } else {\n      return uint32(block.timestamp);\n    }\n  }\n\n  function validateCredential(address account, bytes calldata) public view returns (uint32) {\n    return getCredential(account);\n  }\n}\n"
+    }
+  },
+  "settings": {
+    "remappings": [
+      "src/=src/",
+      "forge-std/=lib/forge-std/src/",
+      "ds-test/=lib/ds-test/src/",
+      "solmate/=lib/solmate/src/",
+      "solady/=lib/solady/src/",
+      "openzeppelin/=lib/openzeppelin-contracts/",
+      "sol-utils/=lib/sol-utils/src/",
+      "ethereum-access-token/=lib/ethereum-access-token/contracts/",
+      "erc4626-tests/=lib/openzeppelin-contracts/lib/erc4626-tests/",
+      "openzeppelin-contracts/=lib/openzeppelin-contracts/",
+      "vulcan/=lib/vulcan/src/"
+    ],
+    "optimizer": {
+      "enabled": true,
+      "runs": 200
+    },
+    "metadata": {
+      "useLiteralContent": false,
+      "bytecodeHash": "none",
+      "appendCBOR": true
+    },
+    "outputSelection": {
+      "*": {
+        "*": [
+          "evm.bytecode",
+          "evm.deployedBytecode",
+          "abi"
+        ]
+      }
+    },
+    "evmVersion": "cancun",
+    "viaIR": true,
+    "libraries": {}
+  }
+}}
